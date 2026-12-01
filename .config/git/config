@@ -1,3 +1,5 @@
 [user]
     name = Ilgar Gamidov
     email = braam76.gamidov@yandex.com
+[core]
+	autocrlf = input
