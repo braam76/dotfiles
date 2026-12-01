@@ -9,18 +9,6 @@
 (load-theme 'vague t)
 (set-face-attribute 'default nil :family "Iosevka Nerd Font" :height 120)
 
-;; Watch the source directory: atomic renders replace the symlink's referent.
-(require 'filenotify)
-(defvar dotfiles-theme-watch nil)
-(when dotfiles-theme-watch
-  (file-notify-rm-watch dotfiles-theme-watch))
-(let ((directory (file-name-directory
-                  (file-truename (expand-file-name "themes/vague-theme.el"
-                                                   user-emacs-directory)))))
-  (setq dotfiles-theme-watch
-        (file-notify-add-watch directory '(change)
-          (lambda (_event) (load-theme 'vague t)))))
-
 ;; Upstream Elpaca installer. Downloads Elpaca on first startup.
 (defvar elpaca-installer-version 0.12)
 (defvar elpaca-directory (expand-file-name "elpaca/" user-emacs-directory))
@@ -108,10 +96,10 @@
          ("<C-wheel-down>" . text-scale-decrease))
   )
 
-;; Load each project's direnv environment into its Emacs buffers.
-(use-package envrc
+(use-package modus-vague
   :ensure t
-  :hook (after-init . envrc-global-mode))
+  :config
+  (modus-themes-load-theme 'modus-vague))
 
 ;;; status line
 (use-package doom-modeline
@@ -125,24 +113,6 @@
 	:ensure t
   :if (display-graphic-p))
 
-(use-package dired-sidebar
-	:ensure t
-	:bind (("C-x C-n" . dired-sidebar-toggle-sidebar))
-	:commands (dired-sidebar-toggle-sidebar)
-	:init
-	(add-hook 'dired-sidebar-mode-hook
-            (lambda ()
-              (unless (file-remote-p default-directory)
-                (auto-revert-mode))))
-  :config
-  (push 'toggle-window-split dired-sidebar-toggle-hidden-commands)
-  (push 'rotate-windows dired-sidebar-toggle-hidden-commands)
-
-  (setq dired-sidebar-subtree-line-prefix "__")
-  (setq dired-sidebar-use-term-integration t)
-  (setq dired-sidebar-use-custom-font t)
-	)
-
 ;;; eglot
 (use-package eglot
   :ensure nil
@@ -153,6 +123,7 @@
 	(tsx-ts-mode . eglot-ensure)
 	(typescript-mode . eglot-ensure)
 	(cmake-ts-mode . eglot-ensure)
+  :custom
   (eglot-events-buffer-size 0)
   (eglot-autoshutdown t)
   (eglot-report-progress nil))
@@ -240,7 +211,7 @@
 ;;; orderless
 (use-package orderless
 	:ensure t 
-  :config
+  :custom
   (completion-styles '(orderless basic))
   (completion-category-overrides '((file (styles partial-completion))))
   (completion-category-defaults nil)
@@ -276,13 +247,6 @@
 (use-package paredit
 	:ensure t
 	:hook
-	(enable-paredit-mode . emacs-lisp-mode)
-	(enable-paredit-mode . eval-expression-minibuffer-setup)
-	(enable-paredit-mode . ielm-mode)
-	(enable-paredit-mode . lisp-mode)
-	(enable-paredit-mode . lisp-interaction-mode)
-	(enable-paredit-mode . scheme-mode))
-
-(use-package sly :ensure t) ; Common Lisp
+	(enable-paredit-mode . emacs-lisp-mode))
 
 ;;; init.el ends here
