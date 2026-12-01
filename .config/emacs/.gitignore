@@ -1,0 +1,18 @@
+# Installed packages, compiled Lisp, and Tree-sitter grammars
+/elpaca/
+/elpa/
+/eln-cache/
+/tree-sitter/
+*.elc
+
+# Local settings and session state
+/custom.el
+/auto-save-list/
+/backup/
+/recentf
+/history
+/places
+/bookmarks
+/.emacs.desktop*
+/server/
+/transient/
