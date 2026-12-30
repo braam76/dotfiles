@@ -106,6 +106,10 @@ vim.lsp.config("devenv", {
 })
 
 -- Use servers supplied by the shell/project, never install them from Neovim.
+if vim.fn.executable "qmlls" == 0 and vim.fn.executable "qmlls6" == 1 then
+    vim.lsp.config("qmlls", { cmd = { "qmlls6" } })
+end
+
 if vim.fn.executable "vtsls" == 1 then
     local vue_cmd = vim.fn.exepath "vue-language-server"
     if vue_cmd ~= "" then
@@ -155,6 +159,7 @@ vim.lsp.enable {
     "rust_analyzer",
     "clangd",
     "cmake",
+    "qmlls",
     "zls",
     "bashls",
     "phpactor",

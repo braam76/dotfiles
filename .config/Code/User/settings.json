@@ -1,0 +1,25 @@
+{
+    "workbench.browser.showInTitleBar": false,
+    "chat.titleBar.openInAgentsWindow.enabled": false,
+    "workbench.layoutControl.enabled": false,
+    "chat.titleBar.signIn.enabled": false,
+    "workbench.navigationControl.enabled": false,
+    "window.menuBarVisibility": "compact",
+    "editor.fontSize": 16,
+    "files.autoSave": "afterDelay",
+    "editor.fontFamily": "'Iosevka Nerd Font', 'Droid Sans Mono', monospace",
+    "editor.codeLensFontFamily": "'Iosevka Nerd Font', 'Droid Sans Mono', monospace",
+    "editor.inlayHints.fontFamily": "'Iosevka Nerd Font', 'Droid Sans Mono', monospace",
+    "terminal.integrated.fontFamily": "'Iosevka Nerd Font', 'Droid Sans Mono', monospace",
+    "terminal.integrated.fontLigatures.enabled": true,
+    "terminal.integrated.fontSize": 16,
+    "workbench.colorTheme": "Vague",
+    "workbench.editorAssociations": {
+        "{git,gitlens,chat-editing-snapshot-text-model,copilot,git-graph,git-graph-3}:/**/*.qrc": "default",
+        "*.qrc": "qt-core.qrcEditor"
+    },
+    "qt-qml.qmlls.useQmlImportPathEnvVar": true,
+    "qt-qml.qmlls.customExePath": "/usr/lib/qt6/bin/qmlls",
+    "workbench.secondarySideBar.defaultVisibility": "hidden",
+    "editor.minimap.enabled": false
+}

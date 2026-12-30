@@ -128,6 +128,20 @@
   (eglot-autoshutdown t)
   (eglot-report-progress nil))
 
+(use-package qml-ts-mode
+  :ensure t
+  :vc (:url "https://github.com/xhcoding/qml-ts-mode"                                                                                                                                
+						:rev :newest)
+  :mode "\\.qml\\'"
+  :hook ((qml-ts-mode . eglot-ensure)
+         (qml-ts-mode . (lambda ()
+                          (setq-local electric-indent-chars
+                                      '(?\n ?\( ?\) ?{ ?} ?\[ ?\] ?\; ?,)))))
+  :init
+  (with-eval-after-load 'eglot
+		(add-to-list 'eglot-server-programs
+								 '(qml-ts-mode . ("/usr/lib/qt6/bin/qmlls")))))
+
 ;;; treesitter (automatically installs treesitter grammars)
 (use-package treesit-auto
 	:ensure t

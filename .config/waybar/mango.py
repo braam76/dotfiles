@@ -1,7 +1,8 @@
-"""Waybar helpers for Mango, Mako and the Fuzzel power menu."""
+"""Waybar helpers for Hyprland, Mako and the Fuzzel power menu."""
 
-import html
 import json
+import os
+import shutil
 from pathlib import Path
 import subprocess
 import sys
@@ -16,54 +17,6 @@ def emit(**data):
     print(json.dumps(data), flush=True)
 
 
-def window_pill(monitor):
-    client = monitor.get("active_client") or {}
-    if client.get("id"):
-        app = client.get("appid") or "Unknown"
-    else:
-        tags = monitor.get("active_tags") or []
-        app = "Workspace " + ", ".join(map(str, tags)) if tags else "Desktop"
-    return f"<span foreground='#aaaaaa'>{html.escape(app)}</span>"
-
-
-def window():
-    # A monitor snapshot includes both the active client and the tags, even on an empty tag.
-    with subprocess.Popen(
-        ["mmsg", "watch", "all-monitors"], stdout=subprocess.PIPE, text=True
-    ) as process:
-        previous = None
-        try:
-            for line in process.stdout:
-                try:
-                    monitors = json.loads(line)["monitors"]
-                except (ValueError, KeyError, TypeError):
-                    continue
-                monitor = next((m for m in monitors if m.get("active")), {})
-                pill = window_pill(monitor)
-                if pill != previous:
-                    emit(text=pill)
-                    previous = pill
-        finally:
-            process.terminate()
-
-
-def language():
-    process = subprocess.Popen(
-        ["mmsg", "watch", "keyboardlayout"], stdout=subprocess.PIPE, text=True
-    )
-    try:
-        for line in process.stdout:
-            try:
-                layout = json.loads(line).get("layout", "")
-                text = {"English (US)": "EN", "Russian": "RU"}.get(layout, layout)
-                print(json.dumps({"text": text, "tooltip": layout}), flush=True)
-            except (ValueError, AttributeError):
-                continue
-    finally:
-        process.terminate()
-        process.wait()
-
-
 def choose(prompt, options):
     result = subprocess.run(
         ["fuzzel", "--dmenu", "--prompt", prompt],
@@ -75,25 +28,29 @@ def choose(prompt, options):
 def power():
     actions = {
         "Suspend": ["systemctl", "suspend"],
-        "Log out": ["mmsg", "dispatch", "quit"],
+        "Log out": ["hyprctl", "dispatch", "hl.dsp.exit()"],
         "Reboot": ["systemctl", "reboot"],
         "Shut down": ["systemctl", "poweroff"],
     }
     action = choose("Power: ", actions)
     if action in actions and choose(f"{action}? ", ["Cancel", "Confirm"]) == "Confirm":
+        if action == "Suspend" and subprocess.run(
+            ["pgrep", "-x", "-u", str(os.getuid()), "hypridle"], stdout=subprocess.DEVNULL
+        ).returncode == 1:
+            subprocess.Popen(["hyprlock", "--grace", "0", "--immediate-render"])
         subprocess.run(actions[action], check=True)
 
 
 def btop():
     app_id = "waybar-btop"
-    result = subprocess.check_output(["mmsg", "get", "all-clients"], text=True)
-    for client in json.loads(result)["clients"]:
-        if client.get("appid") == app_id:
-            subprocess.run(
-                ["mmsg", "dispatch", "focusid", f"client,{client['id']}"], check=True
-            )
+    clients = subprocess.check_output(["hyprctl", "-j", "clients"], text=True)
+    for client in json.loads(clients):
+        if client["class"] == app_id:
+            focus = 'hl.dsp.focus({ window = "class:^waybar-btop$" })'
+            subprocess.run(["hyprctl", "dispatch", focus], check=True)
             return
-    subprocess.run(["alacritty", "--class", app_id, "-e", "btop"], check=True)
+    monitor = "btop" if shutil.which("btop") else "htop"
+    subprocess.run(["kitty", "--class", app_id, "-e", monitor], check=True)
 
 
 def busctl(*args):
@@ -157,6 +114,6 @@ def battery():
 
 if __name__ == "__main__":
     {
-        "window": window, "language": language, "power": power, "btop": btop,
+        "power": power, "btop": btop,
         "dnd": dnd, "toggle-dnd": toggle_dnd, "battery": battery,
     }[sys.argv[1]]()

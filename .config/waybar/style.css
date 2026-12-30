@@ -23,7 +23,6 @@ window#waybar {
 #waybar > box {
   border-radius: 3px;
   border: 2px solid alpha(@fg, 0.35);
-  /* Match Mango's 10px outer gaps; Mango adds the gap below the bar. */
   margin: 10px 10px 0;
   background-color: @bg;
   box-shadow: 0 1px 2px rgba(0, 0, 0, 1);
@@ -93,16 +92,13 @@ button:hover {
   color: @bg;
 }
 
-/* Mango marks empty, inactive tags as hidden via ext-workspace. */
-#workspaces button.empty,
-#workspaces button.hidden {
+#workspaces button.empty {
   color: @fg;
   background: @bg;
   opacity: 0.35;
 }
 
-#workspaces button.empty.active,
-#workspaces button.hidden.active {
+#workspaces button.empty.active {
   color: @bg;
   background: @fg;
   opacity: 1;
@@ -166,7 +162,8 @@ tooltip label {
     font-weight: normal;
 }
 
-#custom-windowpill {
+#window {
+  color: #aaaaaa;
   min-width: 150px;
   padding-left: 5px;
   padding-right: 5px;

@@ -2,6 +2,8 @@
 background-color=#141415
 border-color=#7e98e8
 font=Iosevka Nerd Font 12
+default-timeout=5000
+ignore-timeout=1
 on-button-left=invoke-default-action
 progress-color=over #252530
 text-color=#cdcdcd

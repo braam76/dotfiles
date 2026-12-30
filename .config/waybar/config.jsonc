@@ -1,4 +1,4 @@
-// HANCORE V1.7, adapted for Mango and NixOS. See LICENSE.hancore.
+// HANCORE V1.7, adapted for Hyprland. See LICENSE.hancore.
 {
   "exclusive": true,
   "reload_style_on_change": true,
@@ -7,7 +7,7 @@
   "height": 0,
   "margin-top": 0,
   "margin-bottom": 0,
-  "modules-left": ["ext/workspaces", "custom/separator", "custom/windowpill"],
+  "modules-left": ["hyprland/workspaces", "custom/separator", "hyprland/window"],
   // Omarchy updates, pacman updates, Voxtype, and recording are not used here.
   "modules-center": ["clock", "idle_inhibitor", "custom/notification-silencing-indicator"],
   "modules-right": ["group/tray-expander", "group/right2", "group/right"],
@@ -28,14 +28,13 @@
       "custom/separator", "battery"
     ]
   },
-  "ext/workspaces": {
+  "hyprland/workspaces": {
     "all-outputs": true,
-    "ignore-hidden": false,
-    "sort-by-name": true,
+    "persistent-workspaces": {"*": 10},
+    "sort-by": "number",
     "format": "{icon}",
-    "on-click": "activate",
-    "on-scroll-up": "mmsg dispatch viewtoright,0",
-    "on-scroll-down": "mmsg dispatch viewtoleft,0",
+    "on-scroll-up": "hyprctl eval 'hl.dispatch(hl.dsp.focus({ workspace = hl.get_active_workspace().id % 10 + 1 }))'",
+    "on-scroll-down": "hyprctl eval 'hl.dispatch(hl.dsp.focus({ workspace = (hl.get_active_workspace().id - 2) % 10 + 1 }))'",
     "format-icons": {
       "1": "I", "2": "II", "3": "III", "4": "IV", "5": "V",
       "6": "VI", "7": "VII", "8": "VIII", "9": "IX", "10": "X",
@@ -46,13 +45,10 @@
     "format": "|",
     "tooltip": false
   },
-  "custom/windowpill": {
-    "format": "{}",
-    "exec": "python3 \"$HOME/.config/waybar/mango.py\" window",
-    "return-type": "json",
-    "restart-interval": 1,
-    "align": 0,
-    "justify": "left",
+  "hyprland/window": {
+    "format": "{class}",
+    "fallback": "Desktop",
+    "max-length": 32,
     "tooltip": false
   },
   "idle_inhibitor": {
@@ -103,7 +99,7 @@
     "interval": 3,
     "spacing": 1,
     "on-click": "networkmanager_dmenu",
-    "on-click-right": "alacritty -e nmtui"
+    "on-click-right": "kitty -e nmtui"
   },
   "battery": {
     "format": "{icon}  {capacity}%",
@@ -126,7 +122,7 @@
     "tooltip-format": "Devices connected: {num_connections}",
     "tooltip-format-no-controller": "Bluetooth unavailable: no controller found",
     "tooltip-format-disabled": "Bluetooth is off",
-    "on-click": "PATH=\"$PATH:/run/current-system/sw/bin\"; if command -v blueman-manager >/dev/null; then exec blueman-manager; elif command -v bluetoothctl >/dev/null; then exec alacritty -e bluetoothctl; fi"
+    "on-click": "if command -v blueman-manager >/dev/null; then exec blueman-manager; else exec kitty -e bluetoothctl; fi"
   },
   "pulseaudio": {
     "format": "{icon}  {volume}%",
