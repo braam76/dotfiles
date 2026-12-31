@@ -1,16 +1,12 @@
 local bind, dsp = hl.bind, hl.dsp
 local win, group, run = dsp.window, dsp.group, dsp.exec_cmd
 
--- Walker in dmenu mode uses the existing cliphist text and image history.
 hl.on("hyprland.start", function()
     hl.exec_cmd("wl-paste --watch cliphist store")
 end)
 
 bind("SUPER + D", run("fuzzel"))
-bind("SUPER + V", run([[
-    choice=$(cliphist list | walker --dmenu --placeholder "Search clipboard…")
-    [ -n "$choice" ] && printf '%s\n' "$choice" | cliphist decode | wl-copy
-]]))
+bind("SUPER + V", run("$HOME/.local/libexec/clipboard-picker"))
 bind("SUPER + Return", run("kitty"))
 bind("SUPER + CTRL + Return", run("kitty -e zellij"))
 bind("SUPER + B", run("dolphin"))

@@ -17,7 +17,6 @@ hl.on("hyprland.start", function()
     hl.exec_cmd "hypridle"
     hl.exec_cmd "waybar"
     hl.exec_cmd "awww-daemon"
-    hl.exec_cmd "walker --gapplication-service"
 end)
 
 -------------------------------
@@ -153,7 +152,7 @@ hl.config {
 
 hl.layer_rule {
     name = "launcher-zoom",
-    match = { namespace = "^(launcher|walker)$" },
+    match = { namespace = "^launcher$" },
     animation = "popin 40%",
 }
 
